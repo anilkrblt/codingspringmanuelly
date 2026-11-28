@@ -7,6 +7,14 @@ import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1s
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.core.io.support.PropertiesLoaderUtils;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.Locale;
 
 // toplam 137 başlık
 // Her paket sınıfını taramak, başlatma sürecini gereksiz yere yavaşlatabilir.
@@ -24,7 +32,10 @@ import org.springframework.context.annotation.FilterType;
                         type = FilterType.ANNOTATION,
                         classes = {org.springframework.stereotype.Controller.class})})
 public class CoreMain {
-    public static void main(String[] args) {
+
+    private static final String MSG = "The I18N message for %s is: %s%n";
+
+    public static void main(String[] args) throws IOException {
         instantiateContext();
         getBeanFromContext();
 
@@ -32,6 +43,33 @@ public class CoreMain {
         resolvePojosFromMultipleLocations();
 
         singletonScopeVSPrototypeScope();
+
+        loadResource();
+
+        languageSupport();
+    }
+
+    private static void languageSupport() {
+        var cfg = ShopConfiguration.class;
+        try (var context = new AnnotationConfigApplicationContext(cfg)) {
+            var alert = context.getMessage("alert.checkout", null, Locale.US);
+            var alert_inventory = context.getMessage("alert.inventory.checkout",
+                    new Object[]{"[DVD-RW 3.0]", LocalDateTime.now()}, Locale.US);
+            System.out.printf(MSG, "alert.checkout", alert);
+            System.out.printf(MSG, "alert.inventory.checkout", alert_inventory);
+        }
+    }
+
+    private static void loadResource() throws IOException {
+
+        var resource1 = new FileSystemResource("c:/shop/banner.txt");
+
+        var resource2 = new UrlResource("https://www.apress.com/");
+
+        var resource = new ClassPathResource("discounts.properties");
+        var props = PropertiesLoaderUtils.loadProperties(resource);
+        System.out.println("And don't forget our discounts!");
+        System.out.println(props);
     }
 
     private static void singletonScopeVSPrototypeScope() {

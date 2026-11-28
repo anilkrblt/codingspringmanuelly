@@ -8,6 +8,7 @@ import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1s
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Import;
 
 
@@ -44,5 +45,8 @@ public class SequenceConfiguration {
         return generator;
     }
 
-
+    @DependsOn("datePrefixGenerator")
+    public Sequence sequenceGenerator() {
+        return new Sequence("A", 100000);
+    }
 }
