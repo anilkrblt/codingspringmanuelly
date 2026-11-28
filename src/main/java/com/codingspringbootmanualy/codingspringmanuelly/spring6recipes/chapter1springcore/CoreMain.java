@@ -3,6 +3,7 @@ package com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1
 import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.dao.SequenceDao;
 import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.shop.Product;
 import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.shop.ShopConfiguration;
+import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.shop.ShoppingCart;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
@@ -29,6 +30,32 @@ public class CoreMain {
 
         createBeansWithConstructor();
         resolvePojosFromMultipleLocations();
+
+        singletonScopeVSPrototypeScope();
+    }
+
+    private static void singletonScopeVSPrototypeScope() {
+        var cfg = ShopConfiguration.class;
+        try (var context = new AnnotationConfigApplicationContext(cfg)) {
+            var aaa = context.getBean("aaa", Product.class);
+            var cdrw = context.getBean("cdrw", Product.class);
+            var dvdrw = context.getBean("dvdrw", Product.class);
+            var cart1 = context.getBean(ShoppingCart.class);
+            cart1.addItem(aaa);
+            cart1.addItem(cdrw);
+            System.out.println("Shopping cart 1 contains " + cart1.getItems());
+            var cart2 = context.getBean(ShoppingCart.class);
+            cart2.addItem(dvdrw);
+            System.out.println("Shopping cart 2 contains " + cart2.getItems());
+        }
+
+        // if scope was singleton
+        // Shopping cart 1 contains [AAA 2.5, CD-RW 1.5]
+        // Shopping cart 2 contains [AAA 2.5, CD-RW 1.5, DVD-RW 3.0]
+
+        // if scope was prototype
+        // Shopping cart 1 contains [AAA 2.5, CD-RW 1.5]
+        // Shopping cart 2 contains [DVD-RW 3.0]
     }
 
     private static void resolvePojosFromMultipleLocations() {
