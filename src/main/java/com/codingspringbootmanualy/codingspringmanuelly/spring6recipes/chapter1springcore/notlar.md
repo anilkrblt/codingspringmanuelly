@@ -130,3 +130,33 @@ bean'ini ve "F" bean'ini başlatmamışsa, tespit edilmesi zor bir hata alırsı
 Spring, @DependsOn ek açıklamasını sunar. @DependsOn ek açıklaması, belirli bir bean'in başka bir bean'den
 önce başlatılmasını sağlar.
 
+1-9. Her Bean Örneğini İşlemek için bir POJO Oluşturma
+Bir bean son işlemcisi yazmak için bir sınıfın BeanPostProcessor'ı uygulaması gerekir. Spring bu sınıfı uygulayan bir
+bean algıladığında, postProcessBeforeInitialization() ve postProcessAfterInitialization() yöntemlerini Spring
+tarafından yönetilen tüm bean örneklerine uygular. Bir bean'in durumunu incelemek, değiştirmek veya doğrulamak
+için bu yöntemlerde istediğiniz herhangi bir mantığı uygulayabilirsiniz
+
+@Component
+public class AuditCheckBeanPostProcessor implements BeanPostProcessor {
+@Override
+public Object postProcessBeforeInitialization(Object bean, String beanName)
+throws BeansException {
+var msg = "In AuditCheckBeanPostProcessor.postProcessBeforeInitialization, processing
+bean type: %s%n";
+System.out.printf(msg, bean.getClass().getName());
+return bean;
+}
+@Override
+public Object postProcessAfterInitialization(Object bean, String beanName)
+throws BeansException {
+return bean;
+}
+}
+
+
+Bean oluşturma sırasında, Spring IoC kapsayıcısı tüm bean örneklerini tek tek bean son-işleyiciye iletir. Bu, bir bean
+son-işleyiciyi yalnızca belirli bean türlerine uygulamak istiyorsanız, bean'leri örnek türlerini kontrol ederek
+filtrelemeniz gerektiği anlamına gelir. Bu, mantığı bean'ler arasında daha seçici bir şekilde uygulamanıza olanak tanır.
+
+
+
