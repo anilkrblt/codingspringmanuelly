@@ -1,9 +1,11 @@
 package com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore;
 
+import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.aop.*;
 import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.dao.SequenceDao;
 import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.shop.Product;
 import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.shop.ShopConfiguration;
 import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.shop.ShoppingCart;
+import com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.profile.ShopConfigurationGlobal;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
@@ -47,6 +49,65 @@ public class CoreMain {
         loadResource();
 
         languageSupport();
+
+        loadPojosWithProfile();
+
+        springWithAOP();
+
+        ikiInterfaceyiTekteToplama();
+
+        aspectWeawing();
+        elleBeanEkleme();
+    }
+
+    private static void elleBeanEkleme() {
+//        try (var ctx = new AnnotationConfigApplicationContext()) {
+//            ctx.registerBean(Sequence.class, () -> new Sequence("30", "A", 10000));
+//            ctx.refresh();
+//            var generator = ctx.getBean(Sequence.class);
+//            System.out.println(generator.nextValue());
+//            System.out.println(generator.nextValue());
+//        }
+    }
+
+    private static void aspectWeawing() {
+        var cfg = CalculatorConfiguration.class;
+        try (var ctx = new AnnotationConfigApplicationContext(cfg)) {
+            var complexCalculator = ctx.getBean( ComplexCalculator.class);
+            complexCalculator.add(new Complex(1, 2), new Complex(2, 3));
+            complexCalculator.sub(new Complex(5, 8), new Complex(2, 3));
+        }
+    }
+
+    private static void ikiInterfaceyiTekteToplama() {
+        var cfg = CalculatorConfiguration.class;
+        try (var context = new AnnotationConfigApplicationContext(cfg)) {
+            var maxCalculator = context.getBean(MaxCalculator.class);
+            maxCalculator.max(1,2);
+            var minCalculator = context.getBean(MinCalculator.class);
+            minCalculator.min( 1, 2);
+        }
+    }
+
+    private static void springWithAOP() {
+        var cfg = CalculatorConfiguration.class;
+        try (var context = new AnnotationConfigApplicationContext(cfg)) {
+            var arithmeticCalculator = context.getBean(ArithmeticCalculator.class);
+            arithmeticCalculator.add(1, 2);
+            arithmeticCalculator.sub(4, 3);
+            arithmeticCalculator.mul(2, 3);
+            arithmeticCalculator.div(4, 2);
+            var unitCalculator = context.getBean(UnitCalculator.class);
+            unitCalculator.kilogramToPound(10);
+            unitCalculator.kilometerToMile(5);
+        }
+    }
+
+    private static void loadPojosWithProfile() {
+        var context = new AnnotationConfigApplicationContext();
+        context.getEnvironment().setActiveProfiles("winter");
+        context.register(ShopConfigurationGlobal.class);
+        context.refresh();
     }
 
     private static void languageSupport() {

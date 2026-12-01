@@ -1,8 +1,11 @@
 package com.codingspringbootmanualy.codingspringmanuelly.spring6recipes.chapter1springcore.shop;
 
+import lombok.Setter;
+
 public abstract class Product {
     private final String name;
-    private final double price;
+    @Setter
+    private double price;
 
     public Product(String name, double price) {
         this.name = name;
